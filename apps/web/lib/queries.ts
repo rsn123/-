@@ -62,15 +62,17 @@ export async function topBuyers(limit = 10): Promise<TopRow[]> {
 
 export async function searchEntities(q: string, limit = 50) {
   const term = `%${q.trim().toLowerCase()}%`;
+  // сумите идват от money_flows (обединява ЕОП + ИСУН + ДФЗ), не само от contracts —
+  // иначе бенефициенти само на еврофондове/субсидии (напр. физ. лица от ДФЗ) излизат с тирета
   return await sql`
     SELECT e.id, e.name, e.eik, e.kind, e.is_buyer, e.is_supplier,
-      coalesce((SELECT sum(amount_eur) FROM contracts WHERE supplier_entity_id = e.id), 0)::text AS received_eur,
-      coalesce((SELECT sum(amount_eur) FROM contracts WHERE buyer_entity_id = e.id), 0)::text AS spent_eur
+      coalesce((SELECT sum(amount_eur) FROM money_flows WHERE recipient_entity_id = e.id), 0)::text AS received_eur,
+      coalesce((SELECT sum(amount_eur) FROM money_flows WHERE payer_entity_id = e.id), 0)::text AS spent_eur
     FROM entities e
     WHERE e.name_normalized LIKE ${term} OR e.eik = ${q.trim()}
     ORDER BY greatest(
-      coalesce((SELECT sum(amount_eur) FROM contracts WHERE supplier_entity_id = e.id), 0),
-      coalesce((SELECT sum(amount_eur) FROM contracts WHERE buyer_entity_id = e.id), 0)
+      coalesce((SELECT sum(amount_eur) FROM money_flows WHERE recipient_entity_id = e.id), 0),
+      coalesce((SELECT sum(amount_eur) FROM money_flows WHERE payer_entity_id = e.id), 0)
     ) DESC
     LIMIT ${limit}`;
 }

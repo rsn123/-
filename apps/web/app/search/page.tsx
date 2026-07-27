@@ -58,6 +58,9 @@ export default async function SearchPage({
                     <td>
                       {r.is_buyer && <span className="tag">възложител</span>}
                       {r.is_supplier && <span className="tag">изпълнител</span>}
+                      {!r.is_buyer && !r.is_supplier && Number(r.received_eur) > 0 && (
+                        <span className="tag">получател на средства</span>
+                      )}
                     </td>
                     <td className="num">{Number(r.received_eur) > 0 ? money(r.received_eur) : '—'}</td>
                     <td className="num">{Number(r.spent_eur) > 0 ? money(r.spent_eur) : '—'}</td>
