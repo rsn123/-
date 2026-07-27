@@ -28,6 +28,31 @@ npm run dev                   # http://localhost:3100
 Резервно копие на пълната база (след backfill 2020–2026) има в
 `C:\Users\RSN\pg16\banan-dump.sql` — възстановяване: `psql -h localhost -p 5433 -U banan -d banan -f <dump>`.
 
+## Деплой (Vercel + hosted Postgres)
+
+GitHub Pages не може да хоства този проект — сайтът е Next.js със сървърни
+заявки към PostgreSQL при всяко зареждане (търсене, банан-индекс, сортиране),
+а Pages сервира само статични файлове. Вместо това:
+
+1. **База данни** — създай безплатен Postgres на [Neon](https://neon.tech) или
+   [Supabase](https://supabase.com). Вземи **pooled connection string**
+   (за Neon: превключи на "Pooled connection" в дашборда — важно за
+   serverless, иначе всяка Vercel функция отваря нова връзка).
+2. Пусни локално срещу новата база (еднократно, за да я напълниш с данни):
+   ```bash
+   DATABASE_URL="<pooled-connection-string>?sslmode=require" npm run db:push
+   # после etl:eop, municipalities, minfin, isun, dfz, consortiums, etl:indicators
+   # със същия DATABASE_URL — виж командите по-горе
+   ```
+3. **Vercel** — [Import Project](https://vercel.com/new) от `github.com/rsn123/-`:
+   - **Root Directory**: `apps/web`
+   - **Environment Variables**: `DATABASE_URL` = същият connection string
+   - Build/Install командите се засичат автоматично (npm workspaces monorepo)
+4. Deploy → сайтът излиза на `<проект>.vercel.app` (може да добавиш и custom domain).
+
+За дневен ъпдейт на данните (нови поръчки/индикатори) пусни ETL скриптовете
+срещу hosted `DATABASE_URL` — ръчно или през cron (GitHub Actions/Vercel Cron).
+
 ## Структура
 
 - `apps/web` — Next.js сайт (търсене, профили на фирми/възложители)
