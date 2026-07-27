@@ -1,0 +1,20 @@
+{
+  "name": "banan-platform",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Платформа за проследяване на публични средства в България — обществени поръчки, еврофондове, субсидии",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "db:push": "npm run push -w @banan/db",
+    "etl:eop": "npm run eop -w @banan/etl --",
+    "etl:indicators": "npm run indicators -w @banan/etl",
+    "dev": "npm run dev -w @banan/web",
+    "build": "npm run build -w @banan/web"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

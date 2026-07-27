@@ -1,0 +1,25 @@
+{
+  "name": "@banan/etl",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "eop": "tsx src/eop.ts",
+    "indicators": "tsx src/indicators.ts",
+    "municipalities": "tsx src/municipalities.ts",
+    "minfin": "tsx src/minfin.ts",
+    "isun-fetch": "tsx src/isun-fetch.ts",
+    "isun": "tsx src/isun.ts",
+    "dfz": "tsx src/dfz.ts",
+    "consortiums": "tsx src/consortiums.ts",
+    "companybook": "tsx src/companybook.ts"
+  },
+  "dependencies": {
+    "@banan/db": "*"
+  },
+  "devDependencies": {
+    "playwright": "^1.61.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.0"
+  }
+}
